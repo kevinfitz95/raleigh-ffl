@@ -102,6 +102,18 @@
 #trade-matrix th.colh{height:118px}
 .tside.me{outline:2px solid var(--gold)}
 #trade-who select{font:500 15px var(--body);background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;letter-spacing:0;text-transform:none}
+
+.pairs{display:none;list-style:none;margin:12px 0 0;padding:0;gap:14px}
+.pairs li{display:grid;gap:6px}
+.pr-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pr-h b{font:800 17px/1.1 var(--display);text-transform:uppercase}
+.pr-h b:last-child{text-align:right}
+.pr-n{font:800 15px/1 var(--display);background:var(--panel-2);border-radius:99px;padding:5px 10px}
+.pr-v{font-size:13px;text-align:center}
+.rc-bar.neg2{background:var(--win)} .rc-bar.pos2{background:var(--win)}
+#pairs-more{margin-top:12px}
+@media (max-width:640px){.tm-wrap{display:none}.pairs{display:grid}.tm-note{display:none}}
+@media (min-width:641px){#pairs-more,.pr-note{display:none}}
 </style>
 <title>Raleigh Fantasy Football League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -457,7 +469,7 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
   <div class="rcs" id="trade-cards"></div>
   <div class="grid" style="margin-top:34px">
     <div class="card"><h3>Biggest heists</h3><ol class="heists" id="trade-heists"></ol></div>
-    <div class="card"><h3>Who trades with whom</h3><p class="foot" style="margin-top:6px">Number of trades between each pair. Blue means the row manager came out ahead; red means they lost.</p><div class="tw" style="margin-top:10px;border:0"><table class="hm" id="trade-matrix"></table></div></div>
+    <div class="card"><h3>Who trades with whom</h3><p class="foot tm-note" style="margin-top:6px">Number of trades between each pair. Blue means the row manager came out ahead; red means they lost.</p><p class="foot pr-note" style="margin-top:6px">Most frequent trading pairs. The bar leans toward whoever has come out ahead.</p><div class="tw tm-wrap" style="margin-top:10px;border:0"><table class="hm" id="trade-matrix"></table></div><ol class="pairs" id="trade-pairs"></ol><button class="btn" id="pairs-more" type="button" hidden>Show all pairs</button></div>
   </div>
   <div class="head" style="margin-top:34px"><div><h3 id="trade-log-h">Every trade</h3></div><div class="toolbar" id="trade-who" style="margin:0"></div></div>
   <div class="trades" id="trade-list"></div>
@@ -942,6 +954,19 @@ function renderTrades() {
   $('#trade-matrix').onmousemove = ev => { const td = ev.target.closest('td[data-a]'); if (!td) return hideTip(); const c = L[td.dataset.a].partners[td.dataset.b];
     showTip(ev, `<b>${esc(td.dataset.a)}</b> with <b>${esc(td.dataset.b)}</b><br>${c.n} trade${c.n > 1 ? 's' : ''} · ${c.net >= 0 ? 'won' : 'lost'} by ${r1(Math.abs(c.net))} points`); };
   $('#trade-matrix').onmouseleave = hideTip;
+  // phone view of the same data: one row per trading pair
+  const pairs = [];
+  ppl.forEach((a, i) => ppl.slice(i + 1).forEach(b => { const c = L[a]?.partners[b]; if (c) pairs.push({ a, b, n: c.n, net: c.net }); }));
+  pairs.sort((x, y) => y.n - x.n || Math.abs(y.net) - Math.abs(x.net));
+  const pmax = Math.max(1, ...pairs.map(p => Math.abs(p.net)));
+  const showAll = $('#trade-pairs').dataset.all === '1';
+  $('#trade-pairs').innerHTML = pairs.slice(0, showAll ? pairs.length : 10).map(p => {
+    const lead = p.net >= 0 ? p.a : p.b, k = Math.abs(p.net) / pmax * 50;
+    return `<li><div class="pr-h"><b>${esc(p.a)}</b><span class="pr-n num">${p.n}×</span><b>${esc(p.b)}</b></div>
+      <div class="rc-net"><div class="rc-axis"></div><div class="rc-bar ${p.net >= 0 ? 'neg2' : 'pos2'}" style="${p.net >= 0 ? 'right' : 'left'}:50%;width:${k}%"></div></div>
+      <div class="pr-v status">${Math.abs(p.net) < 0.05 ? 'Dead even' : `${esc(lead)} ahead by ${r1(Math.abs(p.net))}`}</div></li>`; }).join('');
+  const more = $('#pairs-more'); more.hidden = pairs.length <= 10; more.textContent = showAll ? 'Show top 10' : `Show all ${pairs.length} pairs`;
+  more.onclick = () => { $('#trade-pairs').dataset.all = showAll ? '0' : '1'; renderTrades(); };
 
   // log
   const whoOpts = ['all', ...rows.map(r => r.key)];
