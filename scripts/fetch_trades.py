@@ -28,22 +28,19 @@ for year in range(FIRST, current + 1):
     reg = base['settings']['scheduleSettings']['matchupPeriodCount']
     last = max([g['matchupPeriodId'] for g in base['schedule'] if g.get('winner') not in (None, 'UNDECIDED')], default=0)
     season = {'reg': reg, 'lastWeek': last, 'trades': [], 'rosters': {}}
-    # trades: ESPN logs transactions per scoring period
-    seen = set()
-    for w in range(1, max(last, 1) + 2):
-        filt = json.dumps({'transactions': {'filterType': {'value': ['TRADE_ACCEPT']}}})
-        try:
-            data = get(year, f'?view=mTransactions2&scoringPeriodId={w}', {'x-fantasy-filter': filt})
-        except urllib.error.HTTPError as e:
-            print(year, w, 'transactions HTTP', e.code); continue
-        for t in data.get('transactions', []):
-            if t.get('type') != 'TRADE_ACCEPT' or t.get('status') != 'EXECUTED' or t['id'] in seen:
-                continue
-            seen.add(t['id'])
-            items = [{'playerId': i.get('playerId'), 'from': i.get('fromTeamId'), 'to': i.get('toTeamId'), 'type': i.get('type')}
-                     for i in t.get('items', []) if i.get('type') == 'TRADE']
-            season['trades'].append({'id': t['id'], 'week': t.get('scoringPeriodId', w),
-                                     'date': t.get('processDate') or t.get('proposedDate'), 'items': items})
+    # trades: the league activity feed (every team's trades; mTransactions2 only returns your own)
+    filt = json.dumps({'topics': {'filterType': {'value': ['ACTIVITY_TRANSACTIONS']}, 'limit': 2000,
+                       'limitPerMessageSet': {'value': 50}, 'offset': 0,
+                       'sortMessageDate': {'sortPriority': 1, 'sortAsc': False},
+                       'sortFor': {'sortPriority': 2, 'sortAsc': False},
+                       'filterIncludeMessageTypeIds': {'value': [244]}}})
+    try:
+        feed = get(year, '/communication/?view=kona_league_communication', {'x-fantasy-filter': filt})
+    except urllib.error.HTTPError as e:
+        print(year, 'feed HTTP', e.code); feed = {}
+    season['feed'] = [{'id': t.get('id'), 'date': t.get('date'),
+                       'msgs': [{k: m.get(k) for k in ('messageTypeId', 'targetId', 'from', 'to', 'for')} for m in t.get('messages', [])]}
+                      for t in feed.get('topics', [])]
     # weekly rosters with each player's points and slot
     for w in range(1, last + 1):
         filt = json.dumps({'schedule': {'filterMatchupPeriodIds': {'value': [w]}}})
@@ -67,7 +64,7 @@ for year in range(FIRST, current + 1):
                 wk[str(tm['teamId'])] = rows
         season['rosters'][str(w)] = wk
     out['seasons'][str(year)] = season
-    print(year, 'trades', len(season['trades']), 'weeks', last)
+    print(year, 'feed topics', len(season['feed']), 'weeks', last)
 
 with open(OUT, 'w') as f:
     json.dump(out, f, separators=(',', ':'))
