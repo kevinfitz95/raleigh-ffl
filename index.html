@@ -59,6 +59,21 @@
 .apd.ap-w{background:var(--win)}
 .apd.ap-l{background:var(--loss)}
 .apd.ap-t{background:var(--muted)}
+
+.trades{display:grid;gap:14px}
+.trade{display:grid;gap:12px}
+.trade-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.trade-v{font:800 22px/1 var(--display);text-transform:uppercase}
+.trade-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tside{background:var(--panel-2);border-radius:4px;padding:12px 14px;min-width:0}
+.tside-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tside-h b{font:800 22px/1 var(--display);text-transform:uppercase}
+.tside .list li{font-size:15px}
+.tside-t{display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:15px}
+.bench{color:var(--muted);font-size:12px}
+.grade{font:900 22px/1 var(--display);min-width:46px;text-align:center;padding:6px 8px;border-radius:4px;color:#151515}
+.g-A{background:var(--t4)} .g-B{background:#b9e57f} .g-C{background:var(--t3)} .g-D{background:var(--t2)} .g-F{background:var(--t1)}
+.tbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 </style>
 <title>Raleigh Fantasy Football League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -406,8 +421,12 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
   </figure>
   <div class="grid" id="rush-cards" style="margin-top:18px"></div>
 </section>
-<section id="draft" data-tab="Draft & Trades" hidden>
-  <div class="soon"><div class="eyebrow">Draft grades · Trade grades</div><b>Coming Soon</b><p class="status" style="max-width:44ch">Something worth arguing about is on the way.</p></div>
+<section id="draft" data-tab="Trades" hidden>
+  <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray.</p></div></div>
+  <div class="grid g3" id="trade-sum"></div>
+  <div class="pills" id="trade-years" style="margin:22px 0 14px"></div>
+  <div class="trades" id="trade-list"></div>
+  <p class="foot" style="margin-top:18px">Draft grades are coming soon.</p>
 </section>
 
 <section id="lore" data-tab="Lore" hidden>
@@ -779,6 +798,73 @@ function renderH2H() {
 }
 
 const nextVs = (me, o) => S.games?.find(g => !g.done && g.po === 0 && ((g.a === me && g.b === o) || (g.b === me && g.a === o)))?.w;
+/* ---------------- trades ---------------- */
+let TRADES = null, tradeYear = 'all';
+const BENCH_SLOTS = new Set([20, 21]);
+function gradeOf(share) {
+  return share >= .7 ? 'A+' : share >= .62 ? 'A' : share >= .56 ? 'B' : share >= .44 ? 'C' : share >= .38 ? 'D' : 'F';
+}
+function scoreTrades() {
+  const out = [];
+  if (!TRADES?.seasons) return out;
+  for (const [y, s] of Object.entries(TRADES.seasons)) {
+    const names = M[y]?.teams ? (ESPN?.seasons?.[y]?.teams || {}) : {};
+    const reg = s.reg || 14, last = Math.min(reg, s.lastWeek || reg);
+    for (const t of s.trades || []) {
+      const sides = {};
+      for (const it of t.items) (sides[it.to] ??= []).push(it.playerId);
+      const list = Object.entries(sides).map(([team, pids]) => {
+        const players = pids.map(pid => {
+          let started = 0, total = 0, weeks = 0;
+          for (let w = t.week; w <= last; w++) {
+            const row = (s.rosters?.[w]?.[team] || []).find(r => r[0] === pid);
+            if (!row) continue;
+            weeks++; total += row[2]; if (!BENCH_SLOTS.has(row[1])) started += row[2];
+          }
+          return { name: TRADES.players?.[pid]?.name || 'Player ' + pid, started, total, weeks };
+        });
+        return { team: yl(names[team] || 'Team ' + team, y), players, started: players.reduce((a, p) => a + p.started, 0), total: players.reduce((a, p) => a + p.total, 0) };
+      });
+      const sum = list.reduce((a, x) => a + x.started, 0) || 1;
+      list.forEach(x => { x.share = x.started / sum; x.grade = gradeOf(x.share); });
+      list.sort((a, b) => b.started - a.started);
+      out.push({ year: y, week: t.week, sides: list, ongoing: +y === +YR && last < reg });
+    }
+  }
+  return out.sort((a, b) => b.year - a.year || b.week - a.week);
+}
+function renderTrades() {
+  const all = scoreTrades(), el = $('#trade-list'); if (!el) return;
+  if (!all.length) { el.innerHTML = '<div class="card"><h3>No trades loaded yet</h3><p class="status" style="margin-top:8px">Trades load from ESPN with the Tuesday sync.</p></div>'; return; }
+  const years = [...new Set(all.map(t => t.year))];
+  $('#trade-years').innerHTML = ['all', ...years].map(y => `<button aria-pressed="${y === tradeYear}" data-y="${y}">${y === 'all' ? 'All' : y}</button>`).join('');
+  $('#trade-years').onclick = e => { const b = e.target.closest('button'); if (!b) return; tradeYear = b.dataset.y; renderTrades(); };
+  // ledger: wins/losses by manager across all trades
+  const led = {};
+  for (const t of all) t.sides.forEach((x, i) => { const r = (led[x.team] ??= { w: 0, l: 0, t: 0, net: 0, n: 0 }); r.n++;
+    const other = t.sides.filter(o => o !== x).reduce((a, o) => a + o.started, 0); r.net += x.started - other;
+    if (Math.abs(x.started - other) < 0.005) r.t++; else if (x.started > other) r.w++; else r.l++; });
+  const top = Object.entries(led).sort((a, b) => b[1].n - a[1].n)[0];
+  const best = all.slice().sort((a, b) => (b.sides[0].started - b.sides[1].started) - (a.sides[0].started - a.sides[1].started))[0];
+  const bestNet = Object.entries(led).sort((a, b) => b[1].net - a[1].net)[0];
+  $('#trade-sum').innerHTML = [
+    ['Trades since 2023', all.length, `${top[0]} was in ${top[1].n} of them`],
+    ['Most lopsided', `+${r1(best.sides[0].started - best.sides[1].started)}`, `${best.sides[0].team} over ${best.sides[1].team}, ${best.year} Wk ${best.week}`],
+    ['Best trader', bestNet[0], `${bestNet[1].w}-${bestNet[1].l}${bestNet[1].t ? '-' + bestNet[1].t : ''} in trades, ${bestNet[1].net >= 0 ? '+' : ''}${r1(bestNet[1].net)} started points net`],
+  ].map(([k, v, s2]) => `<div class="card"><div class="eyebrow">${k}</div><div class="callout num" style="margin:8px 0 4px;font-size:36px">${esc(v)}</div><div style="color:var(--fg-2);font-size:14px">${esc(s2)}</div></div>`).join('');
+  const shown = all.filter(t => tradeYear === 'all' || t.year === tradeYear);
+  el.innerHTML = shown.map(t => {
+    const [a, b] = t.sides, margin = a.started - (b?.started || 0);
+    return `<article class="card trade"><div class="trade-h"><div class="eyebrow">${t.year} · Week ${t.week}${t.ongoing ? ' · so far' : ''}</div>
+      <div class="trade-v">${margin < 0.005 ? 'Dead even' : `${esc(a.team)} wins by ${r1(margin)}`}</div></div>
+      <div class="trade-sides">${t.sides.map(x => `<div class="tside"><div class="tside-h"><b>${esc(x.team)}</b><span class="grade g-${x.grade[0]}">${x.grade}</span></div>
+        <div class="eyebrow" style="margin:8px 0 6px">Received</div>
+        <ul class="list">${x.players.map(p => `<li><span>${esc(p.name)}</span><span class="num"><b>${r1(p.started)}</b> <span class="bench">${p.total - p.started > 0.05 ? '+' + r1(p.total - p.started) + ' bench' : ''}</span></span></li>`).join('')}</ul>
+        <div class="tside-t num"><span>Started points</span><b>${r1(x.started)}</b></div></div>`).join('')}</div>
+      <div class="tbar">${t.sides.map((x, i) => `<div style="flex-basis:${x.share * 100}%;background:${i ? 'var(--loss)' : 'var(--win)'}"></div>`).join('')}</div></article>`;
+  }).join('');
+}
+
 function renderAllPlay() {
   const me = h2hPick; if (!S.teams[me]) { $('#ap-body').innerHTML = ''; return; }
   const ap = allPlay(me);
@@ -903,14 +989,14 @@ function playRushmore() { const f = $('#rush-fig'); if (!f) return; f.classList.
 /* ---------------- boot ---------------- */
 function refresh() {
   computeAll(); buildH2H();
-  renderOverview(); renderRankings(); renderStandings(); renderMatchups(); renderSurvivor(); renderHistory(); renderH2H(); renderRushmore(); drawLine();
+  renderOverview(); renderRankings(); renderStandings(); renderMatchups(); renderSurvivor(); renderHistory(); renderH2H(); renderRushmore(); renderTrades(); drawLine();
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); show(a.dataset.go, true); } });
 const getJSON = async (u, fallback) => { try { const r = await fetch(u + '?t=' + Math.floor(Date.now() / 300000), { cache: 'no-cache' }); return r.ok ? await r.json() : fallback; } catch (e) { return fallback; } };
 (async () => {
-  const [sheet, raw, saved, ranks] = await Promise.all([getJSON('data/sheet.json', null), getJSON('data/espn-raw.json', null), getJSON('data/espn.json', null), getJSON('data/rankings.json', [])]);
+  const [sheet, raw, saved, ranks, trades] = await Promise.all([getJSON('data/sheet.json', null), getJSON('data/espn-raw.json', null), getJSON('data/espn.json', null), getJSON('data/rankings.json', []), getJSON('data/trades.json', null)]);
   if (!sheet) { document.querySelector('main').innerHTML = '<section><div class="card"><h3>The league data did not load</h3><p class="status">Refresh the page in a minute.</p></div></section>'; return; }
-  SHEET = sheet; RANKS = Array.isArray(ranks) ? ranks : [];
+  SHEET = sheet; RANKS = Array.isArray(ranks) ? ranks : []; TRADES = trades;
   if (raw) { const syncedAt = raw._syncedAt; delete raw._syncedAt; const n = normalizeEspn(raw); if (Object.keys(n.data.seasons).length) { ESPN = n.data; ESPN.importedAt = syncedAt || ESPN.importedAt; } }
   if (!ESPN && saved?.seasons) ESPN = saved;
   refresh();
