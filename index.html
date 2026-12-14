@@ -73,6 +73,10 @@
 .bench{color:var(--muted);font-size:12px}
 .grade{font:900 22px/1 var(--display);min-width:46px;text-align:center;padding:6px 8px;border-radius:4px;color:#151515}
 .g-A{background:var(--t4)} .g-B{background:#b9e57f} .g-C{background:var(--t3)} .g-D{background:var(--t2)} .g-F{background:var(--t1)}
+.tp{align-items:flex-start}
+.tp>span:first-child{display:grid;gap:2px;min-width:0}
+.tp>span:last-child{display:grid;justify-items:end;text-align:right}
+.flip{font-size:12px;color:var(--gold)}
 .tbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
 
 .trade-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
@@ -462,8 +466,9 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
   <div class="grid" id="rush-cards" style="margin-top:18px"></div>
 </section>
 <section id="draft" data-tab="Trades" hidden>
-  <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray. This season's trades come straight from ESPN's league activity; ESPN no longer keeps that log for 2023–2025, so those trades are rebuilt from weekly rosters (two teams swapping players in the same week).</p></div></div>
-  <div class="pills" id="trade-years" style="margin:4px 0 16px"></div>
+  <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray. <b>Trade tree</b> (default): if a team later flips a player it received, that player also gets credit for what the flip brought back, split evenly when he went out with others. <b>Straight up</b>: only the points players scored for the team that received them. This season's trades come straight from ESPN's league activity; ESPN no longer keeps that log for 2023–2025, so those trades are rebuilt from weekly rosters (two teams swapping players in the same week).</p></div></div>
+  <div class="toolbar" style="margin:4px 0 16px;gap:14px"><div class="pills" id="trade-years"></div>
+    <div class="pills" id="trade-mode" role="group" aria-label="How flips are graded"><button data-m="tree" type="button">Trade tree</button><button data-m="straight" type="button">Straight up</button></div></div>
   <div class="grid trade-tiles" id="trade-sum"></div>
   <div class="head" style="margin-top:34px"><div><h3>Trader report cards</h3><p>Ranked by points gained over trade partners. GPA averages every grade a manager got. Tap a card to see that manager's trades.</p></div></div>
   <div class="rcs" id="trade-cards"></div>
@@ -846,7 +851,7 @@ function renderH2H() {
 
 const nextVs = (me, o) => S.games?.find(g => !g.done && g.po === 0 && ((g.a === me && g.b === o) || (g.b === me && g.a === o)))?.w;
 /* ---------------- trades ---------------- */
-let TRADES = null, tradeYear = 'all', tradeWho = 'all', tradeSort = 'new';
+let TRADES = null, tradeYear = 'all', tradeWho = 'all', tradeSort = 'new', tradeMode = 'tree';
 const BENCH_SLOTS = new Set([20, 21]);
 const GPTS = { 'A+': 4.3, A: 4, B: 3, C: 2, D: 1, F: 0 };
 function gradeOf(share) {
@@ -859,21 +864,41 @@ function scoreTrades() {
   for (const [y, s] of Object.entries(TRADES.seasons)) {
     const names = ESPN?.seasons?.[y]?.teams || {};
     const reg = s.reg || 14, last = Math.min(reg, s.lastWeek || reg);
-    (s.trades || []).forEach((t, k) => {
+    // trades in the order they happened (date breaks ties within a week)
+    const order = (s.trades || []).map((t, k) => ({ t, k })).sort((a, b) => a.t.week - b.t.week || String(a.t.date || '').localeCompare(String(b.t.date || '')) || a.k - b.k);
+    const pname = pid => TRADES.players?.[pid]?.name || 'Player ' + pid;
+    // Value of player `pid` for `team`, received in the trade at position `pos`:
+    // points he scored for them until they traded him away, plus his share of what that later trade brought back.
+    function value(pid, team, pos, depth) {
+      const t = order[pos].t;
+      const nxt = order.findIndex((o, j) => j > pos && o.t.items.some(i => i.playerId === pid && String(i.from) === String(team)));
+      const until = nxt >= 0 ? order[nxt].t.week - 1 : last;
+      let started = 0, total = 0;
+      for (let w = t.week; w <= until; w++) {
+        const row = (s.rosters?.[w]?.[team] || []).find(r => r[0] === pid);
+        if (!row) continue;
+        total += row[2]; if (!BENCH_SLOTS.has(row[1])) started += row[2];
+      }
+      let via = 0, viaTotal = 0, flip = null;
+      if (nxt >= 0 && depth < 6 && tradeMode === 'tree') {
+        const ft = order[nxt].t;
+        const sent = ft.items.filter(i => String(i.from) === String(team));
+        const got = ft.items.filter(i => String(i.to) === String(team));
+        const share = 1 / Math.max(1, sent.length);
+        const back = got.map(i => value(i.playerId, team, nxt, depth + 1));
+        via = back.reduce((a, b) => a + b.started + b.via, 0) * share;
+        viaTotal = back.reduce((a, b) => a + b.total + b.viaTotal, 0) * share;
+        flip = { week: ft.week, to: names[ft.items.find(i => i.playerId === pid).to], for: got.map(i => pname(i.playerId)), share, split: sent.length };
+      }
+      return { started, total, via, viaTotal, flip };
+    }
+    order.forEach(({ t, k }, pos) => {
       const sides = {};
       for (const it of t.items) (sides[it.to] ??= []).push(it.playerId);
       const list = Object.entries(sides).map(([team, pids]) => {
-        const players = pids.map(pid => {
-          let started = 0, total = 0;
-          for (let w = t.week; w <= last; w++) {
-            const row = (s.rosters?.[w]?.[team] || []).find(r => r[0] === pid);
-            if (!row) continue;
-            total += row[2]; if (!BENCH_SLOTS.has(row[1])) started += row[2];
-          }
-          return { name: TRADES.players?.[pid]?.name || 'Player ' + pid, started, total };
-        });
+        const players = pids.map(pid => { const v = value(pid, team, pos, 0); return { name: pname(pid), ...v, value: v.started + v.via }; });
         const key = names[team] || 'Team ' + team;
-        return { key, team: yl(key, y), players, started: players.reduce((a, p) => a + p.started, 0), total: players.reduce((a, p) => a + p.total, 0) };
+        return { key, team: yl(key, y), players, started: players.reduce((a, p) => a + p.value, 0), total: players.reduce((a, p) => a + p.total + p.viaTotal, 0) };
       });
       if (list.length < 2) return;
       const sum = list.reduce((a, x) => a + x.started, 0) || 1;
@@ -904,6 +929,7 @@ function renderTrades() {
   if (!ALL.length) { el.innerHTML = '<div class="card"><h3>No trades loaded yet</h3><p class="status" style="margin-top:8px">Trades load from ESPN with the Tuesday sync.</p></div>'; return; }
   const years = [...new Set(ALL.map(t => t.year))];
   $('#trade-years').innerHTML = ['all', ...years].map(y => `<button aria-pressed="${y === tradeYear}" data-y="${y}">${y === 'all' ? 'All seasons' : y}</button>`).join('');
+  $('#trade-mode').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.m === tradeMode); b.onclick = () => { tradeMode = b.dataset.m; renderTrades(); }; });
   $('#trade-years').onclick = e => { const b = e.target.closest('button'); if (!b) return; tradeYear = b.dataset.y; renderTrades(); };
   const pool = ALL.filter(t => tradeYear === 'all' || t.year === tradeYear);
   const L = tradeLedger(pool);
@@ -984,8 +1010,8 @@ function renderTrades() {
       <div class="trade-v">${t.margin < 0.05 ? 'Dead even' : `${esc(a.team)} wins by ${r1(t.margin)}`}</div></div>
       <div class="trade-sides">${t.sides.map(x => `<div class="tside ${tradeWho === x.key ? 'me' : ''}"><div class="tside-h"><b>${esc(x.team)}</b><span class="grade g-${x.grade[0]}">${x.grade}</span></div>
         <div class="eyebrow" style="margin:8px 0 6px">Received</div>
-        <ul class="list">${x.players.map(p => `<li><span>${esc(p.name)}</span><span class="num"><b>${r1(p.started)}</b> <span class="bench">${p.total - p.started > 0.05 ? '+' + r1(p.total - p.started) + ' bench' : ''}</span></span></li>`).join('')}</ul>
-        <div class="tside-t num"><span>Started points</span><b>${r1(x.started)}</b></div></div>`).join('')}</div>
+        <ul class="list">${x.players.map(p => `<li class="tp"><span>${esc(p.name)}${p.flip ? `<span class="flip">flipped to ${esc(p.flip.to || '')} in Wk ${p.flip.week} for ${esc(p.flip.for.join(', '))}${p.flip.split > 1 ? ` (with ${p.flip.split - 1} other${p.flip.split > 2 ? 's' : ''})` : ''}</span>` : ''}</span><span class="num"><b>${r1(p.value)}</b>${p.flip ? `<span class="bench">${r1(p.started)} + ${r1(p.via)} from flip</span>` : (p.total - p.started > 0.05 ? ` <span class="bench">+${r1(p.total - p.started)} bench</span>` : '')}</span></li>`).join('')}</ul>
+        <div class="tside-t num"><span>Trade value</span><b>${r1(x.started)}</b></div></div>`).join('')}</div>
       <div class="tbar">${t.sides.map((x, i) => `<div style="flex-basis:${x.share * 100}%;background:${i ? 'var(--loss)' : 'var(--win)'}"></div>`).join('')}</div></article>`;
   }).join('') || '<div class="card"><p class="status">No trades for this filter.</p></div>';
 }
