@@ -74,6 +74,34 @@
 .grade{font:900 22px/1 var(--display);min-width:46px;text-align:center;padding:6px 8px;border-radius:4px;color:#151515}
 .g-A{background:var(--t4)} .g-B{background:#b9e57f} .g-C{background:var(--t3)} .g-D{background:var(--t2)} .g-F{background:var(--t1)}
 .tbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
+
+.trade-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rc{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:10px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.rc:hover{border-color:var(--fg-2)} .rc.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.rc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rc-h{display:flex;align-items:center;gap:10px}
+.rc-h b{font:800 24px/1 var(--display);text-transform:uppercase;flex:1;min-width:0}
+.rc-rank{font:900 18px/1 var(--display);color:var(--muted);width:22px}
+.rc-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--fg-2)}
+.rc-stats b{font-size:16px;color:var(--fg)}
+.rc-net{position:relative;height:10px;background:var(--panel-2);border-radius:5px}
+.rc-axis{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.rc-bar{position:absolute;top:0;bottom:0;border-radius:5px}
+.rc-bar.pos{left:50%;background:var(--win)} .rc-bar.neg{right:50%;background:var(--loss)}
+.rc-netv{font-size:13px;font-weight:600}
+.up{color:var(--good)} .down{color:var(--bad)}
+.rc-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13px}
+.rc-dl dt{color:var(--muted);font:600 11px/1.6 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.rc-dl dd{margin:0;color:var(--fg-2);min-width:0}
+.heists{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.heists li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;font-size:15px}
+.hn{font:900 26px/1 var(--display);color:var(--gold);width:24px}
+.hm{font:800 20px/1 var(--display);color:var(--good)}
+#trade-matrix td.none{background:var(--panel-2)}
+#trade-matrix th.colh{height:118px}
+.tside.me{outline:2px solid var(--gold)}
+#trade-who select{font:500 15px var(--body);background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;letter-spacing:0;text-transform:none}
 </style>
 <title>Raleigh Fantasy Football League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -423,8 +451,15 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
 </section>
 <section id="draft" data-tab="Trades" hidden>
   <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray. This season's trades come straight from ESPN's league activity; ESPN no longer keeps that log for 2023–2025, so those trades are rebuilt from weekly rosters (two teams swapping players in the same week).</p></div></div>
-  <div class="grid g3" id="trade-sum"></div>
-  <div class="pills" id="trade-years" style="margin:22px 0 14px"></div>
+  <div class="pills" id="trade-years" style="margin:4px 0 16px"></div>
+  <div class="grid trade-tiles" id="trade-sum"></div>
+  <div class="head" style="margin-top:34px"><div><h3>Trader report cards</h3><p>Ranked by points gained over trade partners. GPA averages every grade a manager got. Tap a card to see that manager's trades.</p></div></div>
+  <div class="rcs" id="trade-cards"></div>
+  <div class="grid" style="margin-top:34px">
+    <div class="card"><h3>Biggest heists</h3><ol class="heists" id="trade-heists"></ol></div>
+    <div class="card"><h3>Who trades with whom</h3><p class="foot" style="margin-top:6px">Number of trades between each pair. Blue means the row manager came out ahead; red means they lost.</p><div class="tw" style="margin-top:10px;border:0"><table class="hm" id="trade-matrix"></table></div></div>
+  </div>
+  <div class="head" style="margin-top:34px"><div><h3 id="trade-log-h">Every trade</h3></div><div class="toolbar" id="trade-who" style="margin:0"></div></div>
   <div class="trades" id="trade-list"></div>
   <p class="foot" style="margin-top:18px">Draft grades are coming soon.</p>
 </section>
@@ -799,70 +834,135 @@ function renderH2H() {
 
 const nextVs = (me, o) => S.games?.find(g => !g.done && g.po === 0 && ((g.a === me && g.b === o) || (g.b === me && g.a === o)))?.w;
 /* ---------------- trades ---------------- */
-let TRADES = null, tradeYear = 'all';
+let TRADES = null, tradeYear = 'all', tradeWho = 'all', tradeSort = 'new';
 const BENCH_SLOTS = new Set([20, 21]);
+const GPTS = { 'A+': 4.3, A: 4, B: 3, C: 2, D: 1, F: 0 };
 function gradeOf(share) {
   return share >= .7 ? 'A+' : share >= .62 ? 'A' : share >= .56 ? 'B' : share >= .44 ? 'C' : share >= .38 ? 'D' : 'F';
 }
+const gpaLetter = g => g >= 4.15 ? 'A+' : g >= 3.5 ? 'A' : g >= 2.5 ? 'B' : g >= 1.5 ? 'C' : g >= 0.75 ? 'D' : 'F';
 function scoreTrades() {
   const out = [];
   if (!TRADES?.seasons) return out;
   for (const [y, s] of Object.entries(TRADES.seasons)) {
-    const names = M[y]?.teams ? (ESPN?.seasons?.[y]?.teams || {}) : {};
+    const names = ESPN?.seasons?.[y]?.teams || {};
     const reg = s.reg || 14, last = Math.min(reg, s.lastWeek || reg);
-    for (const t of s.trades || []) {
+    (s.trades || []).forEach((t, k) => {
       const sides = {};
       for (const it of t.items) (sides[it.to] ??= []).push(it.playerId);
       const list = Object.entries(sides).map(([team, pids]) => {
         const players = pids.map(pid => {
-          let started = 0, total = 0, weeks = 0;
+          let started = 0, total = 0;
           for (let w = t.week; w <= last; w++) {
             const row = (s.rosters?.[w]?.[team] || []).find(r => r[0] === pid);
             if (!row) continue;
-            weeks++; total += row[2]; if (!BENCH_SLOTS.has(row[1])) started += row[2];
+            total += row[2]; if (!BENCH_SLOTS.has(row[1])) started += row[2];
           }
-          return { name: TRADES.players?.[pid]?.name || 'Player ' + pid, started, total, weeks };
+          return { name: TRADES.players?.[pid]?.name || 'Player ' + pid, started, total };
         });
-        return { team: yl(names[team] || 'Team ' + team, y), players, started: players.reduce((a, p) => a + p.started, 0), total: players.reduce((a, p) => a + p.total, 0) };
+        const key = names[team] || 'Team ' + team;
+        return { key, team: yl(key, y), players, started: players.reduce((a, p) => a + p.started, 0), total: players.reduce((a, p) => a + p.total, 0) };
       });
+      if (list.length < 2) return;
       const sum = list.reduce((a, x) => a + x.started, 0) || 1;
       list.forEach(x => { x.share = x.started / sum; x.grade = gradeOf(x.share); });
       list.sort((a, b) => b.started - a.started);
-      out.push({ year: y, week: t.week, sides: list, ongoing: +y === +YR && last < reg });
-    }
+      out.push({ id: `${y}-${k}`, year: y, week: t.week, sides: list, margin: list[0].started - list[1].started, ongoing: +y === +YR && last < reg, exact: t.source === 'espn' });
+    });
   }
   return out.sort((a, b) => b.year - a.year || b.week - a.week);
 }
+function tradeLedger(trades) {
+  const L = {};
+  for (const t of trades) for (const x of t.sides) {
+    const o = t.sides.find(q => q !== x), r = (L[x.key] ??= { key: x.key, w: 0, l: 0, n: 0, net: 0, gp: 0, partners: {}, best: null, worst: null, got: 0, gave: 0 });
+    const diff = x.started - o.started; r.n++; r.net += diff; r.gp += GPTS[x.grade]; r.got += x.started; r.gave += o.started;
+    diff > 0.005 ? r.w++ : r.l++;
+    const pp = (r.partners[o.key] ??= { n: 0, net: 0 }); pp.n++; pp.net += diff;
+    const item = { t, x, o, diff };
+    if (!r.best || diff > r.best.diff) r.best = item;
+    if (!r.worst || diff < r.worst.diff) r.worst = item;
+  }
+  Object.values(L).forEach(r => { r.gpa = r.gp / r.n; });
+  return L;
+}
+const tradeLine = it => `${esc(it.x.players.map(p => p.name).join(', '))} <span class="status">for</span> ${esc(it.o.players.map(p => p.name).join(', '))}`;
 function renderTrades() {
-  const all = scoreTrades(), el = $('#trade-list'); if (!el) return;
-  if (!all.length) { el.innerHTML = '<div class="card"><h3>No trades loaded yet</h3><p class="status" style="margin-top:8px">Trades load from ESPN with the Tuesday sync.</p></div>'; return; }
-  const years = [...new Set(all.map(t => t.year))];
-  $('#trade-years').innerHTML = ['all', ...years].map(y => `<button aria-pressed="${y === tradeYear}" data-y="${y}">${y === 'all' ? 'All' : y}</button>`).join('');
+  const ALL = scoreTrades(), el = $('#trade-list'); if (!el) return;
+  if (!ALL.length) { el.innerHTML = '<div class="card"><h3>No trades loaded yet</h3><p class="status" style="margin-top:8px">Trades load from ESPN with the Tuesday sync.</p></div>'; return; }
+  const years = [...new Set(ALL.map(t => t.year))];
+  $('#trade-years').innerHTML = ['all', ...years].map(y => `<button aria-pressed="${y === tradeYear}" data-y="${y}">${y === 'all' ? 'All seasons' : y}</button>`).join('');
   $('#trade-years').onclick = e => { const b = e.target.closest('button'); if (!b) return; tradeYear = b.dataset.y; renderTrades(); };
-  // ledger: wins/losses by manager across all trades
-  const led = {};
-  for (const t of all) t.sides.forEach((x, i) => { const r = (led[x.team] ??= { w: 0, l: 0, t: 0, net: 0, n: 0 }); r.n++;
-    const other = t.sides.filter(o => o !== x).reduce((a, o) => a + o.started, 0); r.net += x.started - other;
-    if (Math.abs(x.started - other) < 0.005) r.t++; else if (x.started > other) r.w++; else r.l++; });
-  const top = Object.entries(led).sort((a, b) => b[1].n - a[1].n)[0];
-  const best = all.slice().sort((a, b) => (b.sides[0].started - b.sides[1].started) - (a.sides[0].started - a.sides[1].started))[0];
-  const bestNet = Object.entries(led).sort((a, b) => b[1].net - a[1].net)[0];
+  const pool = ALL.filter(t => tradeYear === 'all' || t.year === tradeYear);
+  const L = tradeLedger(pool);
+  const cur = new Set(TEAMS);
+  const rows = Object.values(L).sort((a, b) => b.net - a.net);
+
+  // headline tiles
+  const busiest = rows.slice().sort((a, b) => b.n - a.n)[0], heist = pool.slice().sort((a, b) => b.margin - a.margin)[0];
+  const fair = (pool.filter(t => t.sides[1].started >= 40).sort((a, b) => a.margin - b.margin)[0]) || pool[0];
   $('#trade-sum').innerHTML = [
-    ['Trades since 2023', all.length, `Most active: ${top[0]}, in ${top[1].n} of them`],
-    ['Most lopsided', `+${r1(best.sides[0].started - best.sides[1].started)}`, `${best.sides[0].team} over ${best.sides[1].team}, ${best.year} Wk ${best.week}`],
-    ['Best trader', bestNet[0], `${bestNet[1].w}-${bestNet[1].l}${bestNet[1].t ? '-' + bestNet[1].t : ''} in trades, ${bestNet[1].net >= 0 ? '+' : ''}${r1(bestNet[1].net)} started points net`],
-  ].map(([k, v, s2]) => `<div class="card"><div class="eyebrow">${k}</div><div class="callout num" style="margin:8px 0 4px;font-size:36px">${esc(v)}</div><div style="color:var(--fg-2);font-size:14px">${esc(s2)}</div></div>`).join('');
-  const shown = all.filter(t => tradeYear === 'all' || t.year === tradeYear);
+    [tradeYear === 'all' ? 'Trades since 2023' : `Trades in ${tradeYear}`, pool.length, `Most active: ${busiest.key} (${busiest.n})`],
+    ['Shrewdest dealer', rows[0].key, `${rows[0].w}-${rows[0].l} in trades, +${r1(rows[0].net)} points`],
+    ['Biggest heist', `+${r1(heist.margin)}`, `${heist.sides[0].team} over ${heist.sides[1].team}, ${heist.year} Wk ${heist.week}`],
+    ['Fairest deal', `${r1(fair.margin)} pts`, `${fair.sides[0].team} and ${fair.sides[1].team}, ${fair.year} Wk ${fair.week}`],
+  ].map(([k, v, s2]) => `<div class="card"><div class="eyebrow">${k}</div><div class="callout num" style="margin:8px 0 4px;font-size:34px">${esc(v)}</div><div style="color:var(--fg-2);font-size:14px">${esc(s2)}</div></div>`).join('');
+
+  // report cards
+  const maxAbs = Math.max(...rows.map(r => Math.abs(r.net)), 1);
+  $('#trade-cards').innerHTML = rows.map((r, i) => {
+    const fav = Object.entries(r.partners).sort((a, b) => b[1].n - a[1].n || b[1].net - a[1].net)[0];
+    const g = gpaLetter(r.gpa), pos = r.net >= 0;
+    return `<button class="rc ${tradeWho === r.key ? 'on' : ''}" data-who="${esc(r.key)}" type="button">
+      <div class="rc-h"><span class="rc-rank num">${i + 1}</span><b>${esc(r.key)}</b>${cur.has(r.key) ? '' : '<span class="tag out">Alumni</span>'}<span class="grade g-${g[0]}">${g}</span></div>
+      <div class="rc-stats num"><span><b>${r.w}-${r.l}</b> record</span><span><b>${r.n}</b> trades</span><span><b>${r.gpa.toFixed(2)}</b> GPA</span></div>
+      <div class="rc-net"><div class="rc-axis"></div><div class="rc-bar ${pos ? 'pos' : 'neg'}" style="width:${Math.abs(r.net) / maxAbs * 50}%"></div></div>
+      <div class="rc-netv num ${pos ? 'up' : 'down'}">${pos ? '+' : ''}${r1(r.net)} points vs. partners</div>
+      <dl class="rc-dl">${r.n === 1 ? `<dt>Only trade</dt><dd>${tradeLine(r.best)} <span class="num ${r.best.diff >= 0 ? 'up' : 'down'}">${r.best.diff >= 0 ? '+' : ''}${r1(r.best.diff)}</span></dd>` : `
+      ${r.best.diff > 0 ? `<dt>Best</dt><dd>${tradeLine(r.best)} <span class="num up">+${r1(r.best.diff)}</span></dd>` : ''}
+      ${r.worst.diff < 0 ? `<dt>Worst</dt><dd>${tradeLine(r.worst)} <span class="num down">${r1(r.worst.diff)}</span></dd>` : ''}`}
+      <dt>Favorite partner</dt><dd>${esc(fav[0])} · ${fav[1].n} trade${fav[1].n > 1 ? 's' : ''}, ${fav[1].net >= 0 ? '+' : ''}${r1(fav[1].net)}</dd></dl></button>`;
+  }).join('');
+  $('#trade-cards').onclick = e => { const b = e.target.closest('[data-who]'); if (!b) return; tradeWho = tradeWho === b.dataset.who ? 'all' : b.dataset.who; renderTrades(); document.getElementById('trade-log-h').scrollIntoView({ behavior: 'smooth' }); };
+
+  // heists
+  $('#trade-heists').innerHTML = pool.slice().sort((a, b) => b.margin - a.margin).slice(0, 5).map((t, i) => `<li><span class="hn num">${i + 1}</span>
+    <div><b>${esc(t.sides[0].team)}</b> fleeced <b>${esc(t.sides[1].team)}</b> <span class="status">· ${t.year} Wk ${t.week}</span>
+    <div class="status">${esc(t.sides[0].players.map(p => p.name).join(', '))} for ${esc(t.sides[1].players.map(p => p.name).join(', '))}</div></div>
+    <span class="num hm">+${r1(t.margin)}</span></li>`).join('');
+
+  // partner matrix: row manager's net vs column manager
+  const ppl = rows.map(r => r.key).filter(k => cur.has(k)).sort();
+  const mmax = Math.max(1, ...ppl.flatMap(a => ppl.map(b => Math.abs(L[a]?.partners[b]?.net || 0))));
+  $('#trade-matrix').innerHTML = `<thead><tr><th></th>${ppl.map(p => `<th class="colh">${esc(p)}</th>`).join('')}</tr></thead><tbody>` +
+    ppl.map(a => `<tr><th class="rowh">${esc(a)}</th>${ppl.map(b => { if (a === b) return '<td class="self"></td>';
+      const c = L[a]?.partners[b]; if (!c) return '<td class="none"></td>';
+      const k = Math.min(1, Math.abs(c.net) / mmax), col = c.net >= 0 ? 'var(--win)' : 'var(--loss)';
+      return `<td data-a="${esc(a)}" data-b="${esc(b)}" style="background:color-mix(in srgb, ${col} ${Math.round(25 + k * 75)}%, var(--mid));color:${k > .45 ? '#fff' : 'var(--fg)'}">${c.n}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+  $('#trade-matrix').onmousemove = ev => { const td = ev.target.closest('td[data-a]'); if (!td) return hideTip(); const c = L[td.dataset.a].partners[td.dataset.b];
+    showTip(ev, `<b>${esc(td.dataset.a)}</b> with <b>${esc(td.dataset.b)}</b><br>${c.n} trade${c.n > 1 ? 's' : ''} · ${c.net >= 0 ? 'won' : 'lost'} by ${r1(Math.abs(c.net))} points`); };
+  $('#trade-matrix').onmouseleave = hideTip;
+
+  // log
+  const whoOpts = ['all', ...rows.map(r => r.key)];
+  if (!whoOpts.includes(tradeWho)) tradeWho = 'all';
+  $('#trade-who').innerHTML = `<label class="field" style="min-width:200px">Manager<select id="tw">${whoOpts.map(k => `<option value="${esc(k)}" ${k === tradeWho ? 'selected' : ''}>${k === 'all' ? 'Everyone' : esc(k)}</option>`).join('')}</select></label>
+    <div class="pills"><button data-s="new" aria-pressed="${tradeSort === 'new'}">Newest</button><button data-s="big" aria-pressed="${tradeSort === 'big'}">Most lopsided</button></div>`;
+  $('#tw').onchange = e => { tradeWho = e.target.value; renderTrades(); };
+  $('#trade-who').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { tradeSort = b.dataset.s; renderTrades(); });
+  let shown = pool.filter(t => tradeWho === 'all' || t.sides.some(x => x.key === tradeWho));
+  if (tradeSort === 'big') shown = shown.slice().sort((a, b) => b.margin - a.margin);
+  $('#trade-log-h').textContent = tradeWho === 'all' ? `Every trade (${shown.length})` : `${tradeWho}'s trades (${shown.length})`;
   el.innerHTML = shown.map(t => {
-    const [a, b] = t.sides, margin = a.started - (b?.started || 0);
-    return `<article class="card trade"><div class="trade-h"><div class="eyebrow">${t.year} · Week ${t.week}${t.ongoing ? ' · so far' : ''}</div>
-      <div class="trade-v">${margin < 0.005 ? 'Dead even' : `${esc(a.team)} wins by ${r1(margin)}`}</div></div>
-      <div class="trade-sides">${t.sides.map(x => `<div class="tside"><div class="tside-h"><b>${esc(x.team)}</b><span class="grade g-${x.grade[0]}">${x.grade}</span></div>
+    const [a, b] = t.sides;
+    return `<article class="card trade"><div class="trade-h"><div class="eyebrow">${t.year} · Week ${t.week}${t.ongoing ? ' · so far' : ''}${t.exact ? '' : ' · rebuilt from rosters'}</div>
+      <div class="trade-v">${t.margin < 0.05 ? 'Dead even' : `${esc(a.team)} wins by ${r1(t.margin)}`}</div></div>
+      <div class="trade-sides">${t.sides.map(x => `<div class="tside ${tradeWho === x.key ? 'me' : ''}"><div class="tside-h"><b>${esc(x.team)}</b><span class="grade g-${x.grade[0]}">${x.grade}</span></div>
         <div class="eyebrow" style="margin:8px 0 6px">Received</div>
         <ul class="list">${x.players.map(p => `<li><span>${esc(p.name)}</span><span class="num"><b>${r1(p.started)}</b> <span class="bench">${p.total - p.started > 0.05 ? '+' + r1(p.total - p.started) + ' bench' : ''}</span></span></li>`).join('')}</ul>
         <div class="tside-t num"><span>Started points</span><b>${r1(x.started)}</b></div></div>`).join('')}</div>
       <div class="tbar">${t.sides.map((x, i) => `<div style="flex-basis:${x.share * 100}%;background:${i ? 'var(--loss)' : 'var(--win)'}"></div>`).join('')}</div></article>`;
-  }).join('');
+  }).join('') || '<div class="card"><p class="status">No trades for this filter.</p></div>';
 }
 
 function renderAllPlay() {
