@@ -27,7 +27,9 @@ jobs:
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           ESPN_SWID: ${{ secrets.ESPN_SWID }}
-        run: python scripts/fetch_trades.py
+        run: |
+          python scripts/fetch_trades.py
+          python scripts/build_trades.py
       - name: Save
         run: |
           git config user.name "league-bot"

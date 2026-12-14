@@ -422,7 +422,7 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
   <div class="grid" id="rush-cards" style="margin-top:18px"></div>
 </section>
 <section id="draft" data-tab="Trades" hidden>
-  <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray.</p></div></div>
+  <div class="head"><div><div class="eyebrow">Every trade since 2023</div><h2>Grade the Trade</h2><p>Each side is graded on the points it got from the players it received, counted from the trade week to the end of that regular season, and only while those players stayed on its roster. Grades use points the players scored in starting lineups; points scored on the bench are shown in gray. This season's trades come straight from ESPN's league activity; ESPN no longer keeps that log for 2023–2025, so those trades are rebuilt from weekly rosters (two teams swapping players in the same week).</p></div></div>
   <div class="grid g3" id="trade-sum"></div>
   <div class="pills" id="trade-years" style="margin:22px 0 14px"></div>
   <div class="trades" id="trade-list"></div>
@@ -848,7 +848,7 @@ function renderTrades() {
   const best = all.slice().sort((a, b) => (b.sides[0].started - b.sides[1].started) - (a.sides[0].started - a.sides[1].started))[0];
   const bestNet = Object.entries(led).sort((a, b) => b[1].net - a[1].net)[0];
   $('#trade-sum').innerHTML = [
-    ['Trades since 2023', all.length, `${top[0]} was in ${top[1].n} of them`],
+    ['Trades since 2023', all.length, `Most active: ${top[0]}, in ${top[1].n} of them`],
     ['Most lopsided', `+${r1(best.sides[0].started - best.sides[1].started)}`, `${best.sides[0].team} over ${best.sides[1].team}, ${best.year} Wk ${best.week}`],
     ['Best trader', bestNet[0], `${bestNet[1].w}-${bestNet[1].l}${bestNet[1].t ? '-' + bestNet[1].t : ''} in trades, ${bestNet[1].net >= 0 ? '+' : ''}${r1(bestNet[1].net)} started points net`],
   ].map(([k, v, s2]) => `<div class="card"><div class="eyebrow">${k}</div><div class="callout num" style="margin:8px 0 4px;font-size:36px">${esc(v)}</div><div style="color:var(--fg-2);font-size:14px">${esc(s2)}</div></div>`).join('');
