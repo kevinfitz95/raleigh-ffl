@@ -10,7 +10,7 @@ LEAGUE_ID = 1650788944
 FIRST_SEASON = 2023
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'espn-raw.json')
 URL = ('https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{y}/segments/0/leagues/{id}'
-       '?view=mTeam&view=mMatchupScore&view=mSettings&view=mStatus')
+       '?view=mTeam&view=mMatchupScore&view=mSettings&view=mStatus&view=mDraftDetail')
 
 s2 = os.environ.get('ESPN_S2', '').strip()
 swid = os.environ.get('ESPN_SWID', '').strip()
@@ -25,8 +25,10 @@ def trim(L):
         'seasonId': L.get('seasonId'),
         'settings': {'scheduleSettings': {'matchupPeriodCount': (L.get('settings') or {}).get('scheduleSettings', {}).get('matchupPeriodCount')}},
         'status': {'currentMatchupPeriod': (L.get('status') or {}).get('currentMatchupPeriod')},
-        'teams': [{k: t.get(k) for k in ('id', 'name', 'location', 'nickname', 'owners', 'primaryOwner')} for t in L.get('teams', [])],
+        'teams': [{k: t.get(k) for k in ('id', 'name', 'location', 'nickname', 'owners', 'primaryOwner', 'playoffSeed', 'rankCalculatedFinal', 'transactionCounter')} for t in L.get('teams', [])],
         'members': [{k: m.get(k) for k in ('id', 'firstName', 'lastName')} for m in L.get('members', [])],
+        'draft': [{k: p.get(k) for k in ('playerId', 'teamId', 'roundId', 'roundPickNumber', 'overallPickNumber', 'keeper')}
+                  for p in (L.get('draftDetail') or {}).get('picks', [])],
         'schedule': [{
             'matchupPeriodId': g.get('matchupPeriodId'),
             'playoffTierType': g.get('playoffTierType'),

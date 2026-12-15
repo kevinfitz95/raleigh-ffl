@@ -1,4 +1,4 @@
-"""Save every accepted trade since 2023, plus each team's weekly roster with every
+"""Save every trade since 2023, plus each team's weekly roster with every
 player's points and lineup slot, to data/trades.json. The site grades trades from it:
 points each side got from the players it received, from the trade week onward."""
 import datetime, json, os, urllib.error, urllib.request

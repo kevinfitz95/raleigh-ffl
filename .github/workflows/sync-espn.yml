@@ -5,6 +5,9 @@ on:
     # Tuesday and Wednesday at 12:00 UTC (8 AM Eastern in fall), after Monday Night Football
     - cron: '0 12 * * 2'
     - cron: '0 12 * * 3'
+  push:
+    paths:
+      - 'scripts/sync_espn.py'
   workflow_dispatch: {}
 
 permissions:
