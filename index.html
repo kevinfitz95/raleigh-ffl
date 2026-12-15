@@ -118,6 +118,50 @@
 #pairs-more{margin-top:12px}
 @media (max-width:640px){.tm-wrap{display:none}.pairs{display:grid}.tm-note{display:none}}
 @media (min-width:641px){#pairs-more,.pr-note{display:none}}
+
+.rx-hero{padding-block:8px 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.rx-hero h2{font-size:clamp(40px,8vw,78px);margin-top:10px;line-height:.92}
+.rx-dek{font-size:18px;color:var(--fg-2);max-width:62ch;margin:16px 0 0}
+.rx-dek b{color:var(--fg)}
+.rx-sec{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin:44px 0 16px}
+.rx-num{font:900 46px/0.9 var(--display);color:var(--gold)}
+.rx-sec h3{font-size:30px}
+.rx-sec p{margin:6px 0 0;max-width:66ch}
+.rx-seeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.rx-seed{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.rx-seed.bye{border-color:var(--gold)}
+.rx-seed b{font:800 24px/1 var(--display);text-transform:uppercase}
+.rx-sn{font:900 38px/1 var(--display);color:var(--gold);width:30px;text-align:center}
+.rx-out{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.rx-chip{background:var(--panel-2);border-radius:99px;padding:6px 12px;font:700 15px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.rx-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.rx-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.rx-wk{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.rx-wkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rx-wkh b{font:800 20px/1 var(--display);text-transform:uppercase}
+.rx-wkh .status{font-size:12px}
+.rx-wk dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:14px}
+.rx-wk dt{color:var(--muted);font:600 11px/1.7 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.rx-wk dd{margin:0;min-width:0}
+.rx-bars{display:grid;gap:8px;margin-top:12px}
+.rb{display:grid;grid-template-columns:minmax(90px,120px) 1fr var(--vw,56px);gap:10px;align-items:center;font-size:14px}
+.rb-n{font:700 15px/1.1 var(--display);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb-t{position:relative;height:12px;background:var(--panel-2);border-radius:6px}
+.rb-axis{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.rb-f{position:absolute;top:0;bottom:0;border-radius:6px}
+.rb-f.pos{background:var(--win)} .rb-f.neg{background:var(--loss)}
+.rb-v{font-size:13px;color:var(--fg-2);min-width:48px;text-align:right}
+.rx-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.rx-list li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;font-size:15px}
+.rx-list .hn{font-size:18px;width:auto;min-width:28px}
+.hm.down{color:var(--bad)}
+.rx-tr{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:10px;font-size:15px}
+.rx-tr b{font:800 20px/1 var(--display);text-transform:uppercase;display:block;margin-bottom:4px}
+.rx-tr>div:last-child{text-align:right}
+.rx-records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+#rx-bump svg{display:block;width:100%;height:auto}
+#rx-bump text{fill:var(--muted);font:12px var(--cond)}
+@media (max-width:640px){.rx-awards{grid-template-columns:1fr 1fr;gap:8px}.rx-awards .award{padding:10px 12px}.rx-awards .who{font-size:20px!important;overflow-wrap:anywhere}.rx-awards .sub{font-size:12px}.rx-awards .eyebrow{font-size:10px;letter-spacing:.06em}.rx-tr{grid-template-columns:1fr}.rx-tr>div:last-child{text-align:left}.rx-num{font-size:34px}.rx-sec h3{font-size:24px}.rx-dek{font-size:16px}}
 </style>
 <title>Raleigh Fantasy Football League</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -377,6 +421,52 @@ code.snip{display:block;white-space:pre-wrap;word-break:break-all;background:var
   </div>
 </section>
 
+<section id="recap" data-tab="Season Recap" hidden>
+  <div class="rx-hero">
+    <div class="eyebrow" id="rx-eyebrow"></div>
+    <h2 id="rx-head"></h2>
+    <p class="rx-dek" id="rx-dek"></p>
+  </div>
+
+  <div class="rx-sec"><div class="rx-num">01</div><div><h3>The playoff picture</h3><p class="status">Seeds as ESPN set them after Week <span class="rx-lw"></span>.</p></div></div>
+  <div class="rx-seeds" id="rx-seeds"></div>
+  <div class="rx-out" id="rx-out"></div>
+
+  <div class="rx-sec"><div class="rx-num">02</div><div><h3>The hardware</h3><p class="status">Regular-season awards, decided by the numbers.</p></div></div>
+  <div class="rx-awards" id="rx-awards"></div>
+
+  <div class="rx-sec"><div class="rx-num">03</div><div><h3>The race</h3><p class="status">Where every team stood after each week, by record and then points. Tap a name to follow one team.</p></div></div>
+  <div class="card"><div class="pills" id="rx-pick" style="margin-bottom:10px"></div><div class="chart" id="rx-bump"></div></div>
+
+  <div class="rx-sec"><div class="rx-num">04</div><div><h3>Fourteen weeks</h3><p class="status">Each week's top score, bottom score, nail-biter and beatdown.</p></div></div>
+  <div class="rx-weeks" id="rx-weeks"></div>
+
+  <div class="rx-sec"><div class="rx-num">05</div><div><h3>Luck and coaching</h3><p class="status">Luck compares real wins with expected wins: your weekly every-team record turned into a 14-game pace. Coaching compares the lineup each manager started with the best lineup they could have set from the same roster.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Schedule luck</h3><p class="foot" style="margin-top:4px">Actual wins minus expected wins</p><div class="rx-bars" id="rx-luck"></div></div>
+    <div class="card"><h3>Lineup efficiency</h3><p class="foot" style="margin-top:4px">Points started as a share of the best possible lineup</p><div class="rx-bars" id="rx-eff"></div></div>
+  </div>
+
+  <div class="rx-sec"><div class="rx-num">06</div><div><h3>Wheeling and dealing</h3><p class="status">Trades, waiver pickups and roster churn.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Best pickups</h3><p class="foot" style="margin-top:4px">Started points after a team added him off waivers or free agency</p><ol class="rx-list" id="rx-pickups"></ol></div>
+    <div class="card"><h3>Roster moves</h3><p class="foot" style="margin-top:4px">Players added during the season, with trades marked</p><div class="rx-bars" id="rx-moves" style="--vw:118px"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="rx-trade"></div>
+
+  <div class="rx-sec"><div class="rx-num">07</div><div><h3>Draft day, revisited</h3><p class="status">Season points from each team's draft picks, wherever those players ended up. Kickers and defenses are left out of steals and busts.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Best draft class</h3><div class="rx-bars" id="rx-draft"></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Steals</h3><ol class="rx-list" id="rx-steals"></ol></div>
+      <div class="card"><h3>Busts</h3><p class="foot" style="margin-top:4px">Rounds 1–3 only</p><ol class="rx-list" id="rx-busts"></ol></div>
+    </div>
+  </div>
+
+  <div class="rx-sec"><div class="rx-num">08</div><div><h3>The record book</h3><p class="status">The single-game extremes of the regular season.</p></div></div>
+  <div class="rx-records" id="rx-records"></div>
+</section>
+
 <section id="rankings" data-tab="Power Rankings" hidden>
   <div class="head"><div><div class="eyebrow">Kevin's tiers</div><h2>Power Rankings</h2><p>Every team, sorted by how scary their best lineup looks right now. Pick a week to see past rankings.</p></div></div>
   <div class="weeks pills" id="rk-weeks"></div>
@@ -627,6 +717,7 @@ function show(id, scroll) {
   if (scroll) { const top = $('.tabs').offsetTop; if (window.scrollY > top) window.scrollTo({ top }); }
   if (id === 'standings') drawLine();
   if (id === 'rushmore') playRushmore();
+  if (id === 'recap') { const D = recapData(); if (D) drawBump(D); }
 }
 const tip = $('#tip');
 function showTip(ev, html) { tip.innerHTML = html; tip.hidden = false; const pad = 14, w = tip.offsetWidth, hh = tip.offsetHeight;
@@ -1137,10 +1228,226 @@ function renderRushmore() {
 }
 function playRushmore() { const f = $('#rush-fig'); if (!f) return; f.classList.remove('play'); void f.offsetWidth; f.classList.add('play'); }
 
+/* ---------------- Season recap ---------------- */
+let RAWDATA = null, rxPick = null;
+const POS_OK = { 0: [1], 2: [2], 4: [3], 6: [4], 16: [16], 17: [5], 23: [2, 3, 4] };
+function recapData() {
+  const y = YR, s = M[y]; if (!s?.games) return null;
+  const raw = RAWDATA?.[y] || {}, idName = ESPN?.seasons?.[y]?.teams || {};
+  const reg = s.reg || 14, W = Math.min(LW, reg);
+  const games = s.games.filter(g => g.done && g.po === 0 && g.b && g.w <= W);
+  const names = TEAMS.slice();
+  const sc = n => s.teams[n] || [];
+  // standings by week (wins, then points)
+  const race = names.map(n => ({ n, ranks: [] }));
+  for (let w = 1; w <= W; w++) {
+    const st = names.map(n => {
+      let wins = 0, pf = 0;
+      for (const g of games) if (g.w <= w) {
+        if (g.a === n) { pf += g.as; if (g.as > g.bs) wins++; }
+        if (g.b === n) { pf += g.bs; if (g.bs > g.as) wins++; }
+      }
+      return { n, wins, pf };
+    }).sort((a, b) => b.wins - a.wins || b.pf - a.pf);
+    st.forEach((x, i) => race.find(r => r.n === x.n).ranks.push(i + 1));
+  }
+  // seeds
+  const seeds = (raw.teams || []).filter(t => t.playoffSeed).map(t => ({ n: idName[t.id], seed: t.playoffSeed, tc: t.transactionCounter || {} })).sort((a, b) => a.seed - b.seed);
+  // streaks
+  const streak = n => { let b = 0, c = 0, lb = 0, lc = 0; games.filter(g => g.a === n || g.b === n).sort((p, q) => p.w - q.w).forEach(g => { const won = g.a === n ? g.as > g.bs : g.bs > g.as; c = won ? c + 1 : 0; lc = won ? 0 : lc + 1; b = Math.max(b, c); lb = Math.max(lb, lc); }); return { win: b, lose: lb }; };
+  const openStreak = n => { let c = 0; for (const g of games.filter(g => g.a === n || g.b === n).sort((p, q) => p.w - q.w)) { const won = g.a === n ? g.as > g.bs : g.bs > g.as; if (!won) break; c++; } return c; };
+  // luck
+  const luck = names.map(n => { const ap = allPlay(n).tot; const exp = (ap.w + ap.t / 2) / 11; return { n, actual: T[n].w, exp, luck: T[n].w - exp }; });
+  // lineup efficiency
+  const R = TRADES?.seasons?.[y], P = TRADES?.players || {}, rid = Object.fromEntries(Object.entries(idName).map(([k, v]) => [v, k]));
+  const eff = R ? names.map(n => {
+    let act = 0, opt = 0;
+    for (let w = 1; w <= W; w++) {
+      const rows = R.rosters?.[w]?.[rid[n]] || [];
+      const start = rows.filter(r => r[1] !== 20 && r[1] !== 21);
+      const slots = start.map(r => r[1]).sort((a, b) => (a === 23) - (b === 23));
+      const pool = rows.filter(r => r[1] !== 21).map(r => [r[2], P[r[0]]?.pos]).sort((a, b) => b[0] - a[0]);
+      const used = pool.map(() => false);
+      for (const sl of slots) { const i = pool.findIndex((p, k) => !used[k] && (POS_OK[sl] || []).includes(p[1])); if (i >= 0) { used[i] = true; opt += pool[i][0]; } }
+      act += start.reduce((a, r) => a + r[2], 0);
+    }
+    return { n, act, opt, pct: opt ? act / opt : 1, lost: opt - act };
+  }) : [];
+  // season points per player (counted once a week, on whichever roster he was on)
+  const ppts = {};
+  if (R) for (let w = 1; w <= W; w++) { const seen = new Set(); for (const rows of Object.values(R.rosters?.[w] || {})) for (const r of rows) if (!seen.has(r[0])) { seen.add(r[0]); ppts[r[0]] = (ppts[r[0]] || 0) + r[2]; } }
+  // pickups
+  const pickups = [];
+  if (R) {
+    const tradedIn = new Set((R.trades || []).flatMap(t => t.items.map(i => i.playerId + ':' + i.to)));
+    for (const n of names) {
+      const id = rid[n], seen = new Set((R.rosters?.[1]?.[id] || []).map(r => r[0]));
+      for (let w = 2; w <= W; w++) for (const r of R.rosters?.[w]?.[id] || []) {
+        if (seen.has(r[0])) continue; seen.add(r[0]);
+        if (tradedIn.has(r[0] + ':' + id)) continue;
+        let v = 0; for (let k = w; k <= W; k++) { const x = (R.rosters?.[k]?.[id] || []).find(q => q[0] === r[0]); if (x && x[1] !== 20 && x[1] !== 21) v += x[2]; }
+        pickups.push({ n, player: P[r[0]]?.name || '?', week: w, v });
+      }
+    }
+    pickups.sort((a, b) => b.v - a.v);
+  }
+  // draft
+  const draft = (raw.draft || []).map(p => ({ ...p, n: idName[p.teamId], name: P[p.playerId]?.name || 'Player ' + p.playerId, pos: P[p.playerId]?.pos, pts: ppts[p.playerId] || 0 }));
+  const byPts = draft.slice().sort((a, b) => b.pts - a.pts); byPts.forEach((p, i) => p.rank = i + 1);
+  const skill = draft.filter(p => ![5, 16].includes(p.pos));
+  const steals = skill.filter(p => p.rank <= 36).sort((a, b) => (b.overallPickNumber - b.rank) - (a.overallPickNumber - a.rank)).slice(0, 5);
+  const busts = skill.filter(p => p.roundId <= 3).sort((a, b) => a.pts - b.pts).slice(0, 5);
+  const classes = names.map(n => ({ n, pts: draft.filter(p => p.n === n).reduce((a, p) => a + p.pts, 0), top: draft.filter(p => p.n === n).sort((a, b) => b.pts - a.pts)[0] })).sort((a, b) => b.pts - a.pts);
+  // week by week
+  const weeks = [];
+  for (let w = 1; w <= W; w++) {
+    const gs = games.filter(g => g.w === w);
+    const sc2 = names.map(n => [n, sc(n)[w - 1]]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+    const close = gs.slice().sort((p, q) => Math.abs(p.as - p.bs) - Math.abs(q.as - q.bs))[0];
+    const blow = gs.slice().sort((p, q) => Math.abs(q.as - q.bs) - Math.abs(p.as - p.bs))[0];
+    const out = ST.survivor.out.find(o => o.week === w);
+    weeks.push({ w, top: sc2[0], bot: sc2.at(-1), close, blow, out });
+  }
+  // records
+  const sides = games.flatMap(g => [{ n: g.a, s: g.as, o: g.bs, opp: g.b, w: g.w }, { n: g.b, s: g.bs, o: g.as, opp: g.a, w: g.w }]);
+  const rec = {
+    high: sides.reduce((a, b) => b.s > a.s ? b : a), low: sides.reduce((a, b) => b.s < a.s ? b : a),
+    blow: games.reduce((a, b) => Math.abs(b.as - b.bs) > Math.abs(a.as - a.bs) ? b : a),
+    close: games.reduce((a, b) => Math.abs(b.as - b.bs) < Math.abs(a.as - a.bs) ? b : a),
+    hiLoss: sides.filter(x => x.s < x.o).reduce((a, b) => b.s > a.s ? b : a),
+    loWin: sides.filter(x => x.s > x.o).reduce((a, b) => b.s < a.s ? b : a),
+  };
+  const trades = (typeof scoreTrades === 'function' ? scoreTrades() : []).filter(t => t.year === y);
+  const sds = names.map(n => ({ n, sd: T[n].sd }));
+  const pa = names.map(n => ({ n, pa: T[n].pa }));
+  return { y, W, reg, games, race, seeds, streak, openStreak, luck, eff, pickups, steals, busts, classes, weeks, rec, trades, sds, pa };
+}
+const gm = g => `${esc(g.as >= g.bs ? g.a : g.b)} ${fmt(Math.max(g.as, g.bs))}–${fmt(Math.min(g.as, g.bs))} ${esc(g.as >= g.bs ? g.b : g.a)}`;
+function hbars(el, rows, opts = {}) {
+  const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), div = rows.some(r => r.v < 0);
+  el.innerHTML = rows.map(r => `<div class="rb ${r.hl ? 'hl' : ''}"><span class="rb-n">${esc(r.n)}</span><span class="rb-t">${div
+    ? `<span class="rb-axis"></span><span class="rb-f ${r.v < 0 ? 'neg' : 'pos'}" style="${r.v < 0 ? 'right' : 'left'}:50%;width:${Math.abs(r.v) / max * 50}%"></span>`
+    : `<span class="rb-f pos" style="left:0;width:${(r.v - (opts.min || 0)) / (max - (opts.min || 0)) * 100}%"></span>`}</span><span class="rb-v num">${r.label}</span></div>`).join('');
+}
+function renderRecap() {
+  const D = recapData(); if (!D || !$('#recap')) return;
+  document.querySelectorAll('.rx-lw').forEach(e => e.textContent = D.W);
+  const done = D.W >= D.reg;
+  const s1 = D.seeds[0]?.n || ST.table[0].team, s1r = T[s1], open = D.openStreak(s1);
+  const pfKing = ST.table.slice().sort((a, b) => b.pf - a.pf)[0];
+  $('#rx-eyebrow').textContent = `${D.y} regular season · ${done ? 'final' : 'through Week ' + D.W}`;
+  $('#rx-head').textContent = open >= 6 ? `The year ${s1} couldn't lose` : `${s1} owned the regular season`;
+  const surv = ST.survivor.alive.length === 1 ? ST.survivor.alive[0] : null;
+  const last = D.seeds.at(-1)?.n || ST.table.at(-1).team;
+  $('#rx-dek').innerHTML = `${esc(s1)} went <b>${recStr(s1r)}</b>${open >= 4 ? `, opening with ${open} straight wins,` : ''} and takes the No. 1 seed. ${esc(pfKing.team)} scored the most points (<b>${fmtTot(pfKing.pf)}</b>) and takes home High T. ${surv ? `${esc(surv)} outlasted everyone in survivor. ` : ''}${esc(last)} finished last at ${recStr(T[last])}. There were ${D.trades.length} trades along the way.`;
+
+  // 01 seeds
+  const nPO = D.seeds.length >= 12 ? 6 : Math.min(6, D.seeds.length);
+  const byeN = nPO === 6 ? 2 : 0;
+  $('#rx-seeds').innerHTML = D.seeds.slice(0, nPO).map(x => `<div class="rx-seed ${x.seed <= byeN ? 'bye' : ''}"><span class="rx-sn num">${x.seed}</span><div><b>${esc(x.n)}</b><div class="status num">${recStr(T[x.n])} · ${fmtTot(T[x.n].pf)} pts</div></div>${x.seed <= byeN ? '<span class="tag belt">Bye</span>' : ''}</div>`).join('');
+  $('#rx-out').innerHTML = `<span class="eyebrow">Missed the cut</span> ` + D.seeds.slice(nPO).map(x => `<span class="rx-chip">${x.seed}. ${esc(x.n)} <span class="status num">${recStr(T[x.n])}</span></span>`).join('');
+
+  // 02 awards
+  const littles = ST.table.slice().sort((a, b) => b.little - a.little)[0];
+  const luckS = D.luck.slice().sort((a, b) => b.luck - a.luck);
+  const effS = D.eff.slice().sort((a, b) => b.pct - a.pct);
+  const sdS = D.sds.slice().sort((a, b) => a.sd - b.sd);
+  const paS = D.pa.slice().sort((a, b) => b.pa - a.pa);
+  const steal = D.steals[0], bust = D.busts[0], pick = D.pickups[0], heist = D.trades.slice().sort((a, b) => b.margin - a.margin)[0];
+  const ws = TEAMS.map(n => ({ n, ...D.streak(n) }));
+  const hot = ws.slice().sort((a, b) => b.win - a.win)[0], cold = ws.slice().sort((a, b) => b.lose - a.lose)[0];
+  const aw = [
+    ['High T', pfKing.team, `${fmtTot(pfKing.pf)} points, most in the league`, 'var(--gold)'],
+    ['Best record', ST.table[0].team, `${recStr(ST.table[0])}, No. 1 seed`, 'var(--t4)'],
+    ['Little Sexy leader', littles.team, `${littles.little} weekly high scores`, 'var(--t3)'],
+    surv ? ['Survivor champion', surv, 'Last one standing', 'var(--t5)'] : ['Survivor', ST.survivor.alive.join(' & '), 'Still alive', 'var(--t5)'],
+    ['Hottest streak', hot.n, `${hot.win} wins in a row`, 'var(--t2)'],
+    ['Coldest streak', cold.n, `${cold.lose} losses in a row`, 'var(--t6)'],
+    ['Luckiest', luckS[0].n, `${luckS[0].actual} wins vs ${r1(luckS[0].exp)} expected`, 'var(--t4)'],
+    ['Unluckiest', luckS.at(-1).n, `${luckS.at(-1).actual} wins vs ${r1(luckS.at(-1).exp)} expected`, 'var(--t1)'],
+    ['Most points against', paS[0].n, `${fmtTot(paS[0].pa)} scored on them`, 'var(--t1)'],
+    effS.length ? ['Coach of the year', effS[0].n, `Started ${Math.round(effS[0].pct * 100)}% of his best possible points`, 'var(--t4)'] : null,
+    effS.length ? ['Coaching is a question', effS.at(-1).n, `Left ${r1(effS.at(-1).lost)} points on the bench`, 'var(--t1)'] : null,
+    ['Mr. Consistent', sdS[0].n, `Weekly swing of ±${r1(sdS[0].sd)}`, 'var(--t5)'],
+    ['Boom or bust', sdS.at(-1).n, `Weekly swing of ±${r1(sdS.at(-1).sd)}`, 'var(--t6)'],
+    pick ? ['Waiver hero', pick.n, `${pick.player}, added Wk ${pick.week}: ${r1(pick.v)} started points`, 'var(--t3)'] : null,
+    steal ? ['Steal of the draft', steal.n, `${steal.name} at pick ${steal.overallPickNumber}, ${ord(steal.rank)} in points`, 'var(--t4)'] : null,
+    bust ? ['Bust of the draft', bust.n, `${bust.name} at pick ${bust.overallPickNumber}: ${r1(bust.pts)} points`, 'var(--t1)'] : null,
+    heist ? ['Trade of the year', heist.sides[0].team, `Beat ${heist.sides[1].team} by ${r1(heist.margin)} (Wk ${heist.week})`, 'var(--t2)'] : null,
+    ['Sticker watch', last, `${recStr(T[last])}, last in the regular season`, 'var(--t1)'],
+  ].filter(Boolean);
+  $('#rx-awards').innerHTML = aw.map(([k, w, d, c]) => `<div class="award" style="--c:${c}"><div class="eyebrow">${k}</div><div class="who" style="font-size:28px">${esc(w)}</div><div class="sub">${esc(d)}</div></div>`).join('');
+
+  // 03 race
+  if (!rxPick || !TEAMS.includes(rxPick)) rxPick = s1;
+  $('#rx-pick').innerHTML = TEAMS.map(t => `<button aria-pressed="${t === rxPick}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#rx-pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; rxPick = b.dataset.t; renderRecap(); };
+  drawBump(D);
+
+  // 04 weeks
+  $('#rx-weeks').innerHTML = D.weeks.map(k => `<div class="rx-wk"><div class="rx-wkh"><b>Week ${k.w}</b>${k.out ? `<span class="status">Survivor: ${esc(k.out.out.join(', '))} out</span>` : ''}</div>
+    <dl><dt>Little Sexy</dt><dd><b>${esc(k.top[0])}</b> <span class="num">${fmt(k.top[1])}</span></dd>
+    <dt>Basement</dt><dd>${esc(k.bot[0])} <span class="num">${fmt(k.bot[1])}</span></dd>
+    <dt>Nail-biter</dt><dd>${gm(k.close)} <span class="status num">(${r2(Math.abs(k.close.as - k.close.bs))})</span></dd>
+    <dt>Beatdown</dt><dd>${gm(k.blow)} <span class="status num">(${r1(Math.abs(k.blow.as - k.blow.bs))})</span></dd></dl></div>`).join('');
+
+  // 05 luck + efficiency
+  hbars($('#rx-luck'), luckS.map(x => ({ n: x.n, v: x.luck, label: `${x.luck >= 0 ? '+' : ''}${r1(x.luck)}` })));
+  if (effS.length) hbars($('#rx-eff'), effS.map(x => ({ n: x.n, v: x.pct * 100, label: `${(x.pct * 100).toFixed(1)}%` })), { min: Math.floor(effS.at(-1).pct * 100) - 3 });
+
+  // 06 moves
+  $('#rx-pickups').innerHTML = D.pickups.slice(0, 6).map((p, i) => `<li><span class="hn num">${i + 1}</span><div><b>${esc(p.player)}</b><div class="status">${esc(p.n)} · added Week ${p.week}</div></div><span class="num hm">${r1(p.v)}</span></li>`).join('');
+  const mv = D.seeds.map(x => ({ n: x.n, adds: x.tc.acquisitions || 0, trades: x.tc.trades || 0 })).sort((a, b) => b.adds - a.adds);
+  hbars($('#rx-moves'), mv.map(x => ({ n: x.n, v: x.adds, label: `${x.adds} adds${x.trades ? ` · ${x.trades} trade${x.trades > 1 ? 's' : ''}` : ''}` })));
+  const tradeCount = {}; D.trades.forEach(t => t.sides.forEach(x => tradeCount[x.team] = (tradeCount[x.team] || 0) + 1));
+  const busiest = Object.entries(tradeCount).sort((a, b) => b[1] - a[1])[0];
+  $('#rx-trade').innerHTML = heist ? `<div class="eyebrow">Trade of the year · Week ${heist.week}</div>
+    <div class="rx-tr"><div><b>${esc(heist.sides[0].team)}</b> got ${esc(heist.sides[0].players.map(p => p.name).join(', '))}</div><div class="hm num">+${r1(heist.margin)}</div><div><b>${esc(heist.sides[1].team)}</b> got ${esc(heist.sides[1].players.map(p => p.name).join(', '))}</div></div>
+    <p class="status" style="margin:8px 0 0">${D.trades.length} trades this season${busiest ? `; ${esc(busiest[0])} made the most (${busiest[1]})` : ''}. <a href="#draft" data-go="draft">Grade every trade →</a></p>` : '';
+
+  // 07 draft
+  hbars($('#rx-draft'), D.classes.map(x => ({ n: x.n, v: x.pts, label: `${Math.round(x.pts)}` })), { min: Math.floor(D.classes.at(-1).pts * 0.8) });
+  const pl = (p, extra) => `<li><span class="hn num">${p.roundId}.${String(p.roundPickNumber).padStart(2, '0')}</span><div><b>${esc(p.name)}</b><div class="status">${esc(p.n)} · pick ${p.overallPickNumber}</div></div><span class="num hm ${extra}">${Math.round(p.pts)}</span></li>`;
+  $('#rx-steals').innerHTML = D.steals.map(p => pl(p, '')).join('');
+  $('#rx-busts').innerHTML = D.busts.map(p => pl(p, 'down')).join('');
+
+  // 08 records
+  const r = D.rec;
+  $('#rx-records').innerHTML = [
+    ['Highest score', fmt(r.high.s), `${r.high.n}, Week ${r.high.w}`],
+    ['Lowest score', fmt(r.low.s), `${r.low.n}, Week ${r.low.w}`],
+    ['Biggest blowout', r1(Math.abs(r.blow.as - r.blow.bs)), `${gmPlain(r.blow)}, Week ${r.blow.w}`],
+    ['Closest game', r2(Math.abs(r.close.as - r.close.bs)), `${gmPlain(r.close)}, Week ${r.close.w}`],
+    ['Best score in a loss', fmt(r.hiLoss.s), `${r.hiLoss.n} lost to ${r.hiLoss.opp}, Week ${r.hiLoss.w}`],
+    ['Worst score in a win', fmt(r.loWin.s), `${r.loWin.n} beat ${r.loWin.opp}, Week ${r.loWin.w}`],
+  ].map(([k, v, d]) => `<div class="card"><div class="eyebrow">${k}</div><div class="callout num" style="margin:8px 0 4px;font-size:38px">${v}</div><div class="status">${esc(d)}</div></div>`).join('');
+}
+const gmPlain = g => `${g.as >= g.bs ? g.a : g.b} ${fmt(Math.max(g.as, g.bs))}–${fmt(Math.min(g.as, g.bs))} ${g.as >= g.bs ? g.b : g.a}`;
+function drawBump(D) {
+  const el = $('#rx-bump'); if (!el || $('#recap').hidden) return;
+  const W = Math.max(320, el.clientWidth || 900), n = TEAMS.length, narrow = W < 560;
+  const m = { l: 26, r: narrow ? 92 : 130, t: 12, b: 26 }, H = n * (narrow ? 26 : 32) + m.t + m.b;
+  const X = i => m.l + i * (W - m.l - m.r) / Math.max(1, D.W - 1), Y = r => m.t + (r - 1) * (H - m.t - m.b) / (n - 1);
+  let g = '';
+  for (let r = 1; r <= n; r++) g += `<text x="${m.l - 8}" y="${Y(r) + 4}" text-anchor="end">${r}</text>`;
+  for (let i = 0; i < D.W; i++) if (!narrow || i % 2 === 0 || i === D.W - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">Wk ${i + 1}</text>`;
+  const cut = 6.5; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(cut)}" y2="${Y(cut)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${W - m.r + 6}" y="${Y(cut) + 4}" style="fill:var(--muted)">playoff line</text>`;
+  const line = rs => rs.map((r, i) => `${i ? 'L' : 'M'}${X(i)},${Y(r)}`).join('');
+  D.race.filter(x => x.n !== rxPick).forEach(x => { g += `<path d="${line(x.ranks)}" fill="none" stroke="var(--line)" stroke-width="2"/><text x="${W - m.r + 6}" y="${Y(x.ranks.at(-1)) + 4}">${esc(x.n)}</text>`; });
+  const me = D.race.find(x => x.n === rxPick);
+  if (me) {
+    g += `<path d="${line(me.ranks)}" fill="none" stroke="var(--gold)" stroke-width="3"/>`;
+    me.ranks.forEach((r, i) => g += `<circle cx="${X(i)}" cy="${Y(r)}" r="4" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"><title>Week ${i + 1}: ${ord(r)}</title></circle>`);
+    g += `<text x="${W - m.r + 6}" y="${Y(me.ranks.at(-1)) + 4}" style="fill:var(--fg);font-weight:700">${esc(me.n)}</text>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Standings by week, ${esc(rxPick)} highlighted">${g}</svg>`;
+}
+addEventListener('resize', () => { const D = !$('#recap')?.hidden && recapData(); if (D) drawBump(D); });
+
 /* ---------------- boot ---------------- */
 function refresh() {
   computeAll(); buildH2H();
-  renderOverview(); renderRankings(); renderStandings(); renderMatchups(); renderSurvivor(); renderHistory(); renderH2H(); renderRushmore(); renderTrades(); drawLine();
+  renderOverview(); renderRankings(); renderStandings(); renderMatchups(); renderSurvivor(); renderHistory(); renderH2H(); renderRushmore(); renderTrades(); renderRecap(); drawLine();
 }
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { e.preventDefault(); show(a.dataset.go, true); } });
 const getJSON = async (u, fallback) => { try { const r = await fetch(u + '?t=' + Math.floor(Date.now() / 300000), { cache: 'no-cache' }); return r.ok ? await r.json() : fallback; } catch (e) { return fallback; } };
@@ -1148,7 +1455,7 @@ const getJSON = async (u, fallback) => { try { const r = await fetch(u + '?t=' +
   const [sheet, raw, saved, ranks, trades] = await Promise.all([getJSON('data/sheet.json', null), getJSON('data/espn-raw.json', null), getJSON('data/espn.json', null), getJSON('data/rankings.json', []), getJSON('data/trades.json', null)]);
   if (!sheet) { document.querySelector('main').innerHTML = '<section><div class="card"><h3>The league data did not load</h3><p class="status">Refresh the page in a minute.</p></div></section>'; return; }
   SHEET = sheet; RANKS = Array.isArray(ranks) ? ranks : []; TRADES = trades;
-  if (raw) { const syncedAt = raw._syncedAt; delete raw._syncedAt; const n = normalizeEspn(raw); if (Object.keys(n.data.seasons).length) { ESPN = n.data; ESPN.importedAt = syncedAt || ESPN.importedAt; } }
+  if (raw) { RAWDATA = raw; const syncedAt = raw._syncedAt; delete raw._syncedAt; const n = normalizeEspn(raw); if (Object.keys(n.data.seasons).length) { ESPN = n.data; ESPN.importedAt = syncedAt || ESPN.importedAt; } }
   if (!ESPN && saved?.seasons) ESPN = saved;
   refresh();
   let start = 'home';
